@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather App - Kritika Gupta</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(to right, #74ebd5, #ACB6E5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .weather-container {
+      background-color: #ffffffcc;
+      border-radius: 20px;
+      padding: 30px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    .weather-container h1 {
+      font-size: 2rem;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .input-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .input-box input {
+      flex: 1;
+      padding: 10px;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: 1px solid #aaa;
+    }
+
+    .input-box button {
+      background: #007BFF;
+      border: none;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .weather-details {
+      font-size: 1.2rem;
+      margin-top: 20px;
+    }
+
+    .weather-details i {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    footer {
+      margin-top: 20px;
+      font-size: 0.9rem;
+      color: #333;
+    }
+
+    @media (max-width: 500px) {
+      .weather-container {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="weather-container">
+    <h1>🌤️ Weather App</h1>
+    <div class="input-box">
+      <input type="text" id="cityInput" placeholder="Enter city name...">
+      <button onclick="getWeather()">Get</button>
+    </div>
+    <div class="weather-details" id="weatherResult">
+      <!-- Weather info will appear here -->
+    </div>
+    <footer>
+      &copy; 2025 Weather App | Created by Kritika Gupta
+    </footer>
+  </div>
+
+  <script>
+  async function getWeather() {
+    const city = document.getElementById("cityInput").value;
+    const resultBox = document.getElementById("weatherResult");
+
+    if (!city) {
+      resultBox.innerHTML = "<p>Please enter a city name.</p>";
+      return;
+    }
+
+    try {
+      const res = await fetch(`http://api.weatherapi.com/v1/current.json?key=4515cdee5d424427bb472627250108&q=${city}&aqi=yes`);
+      const data = await res.json();
+
+      if (data.error) {
+        resultBox.innerHTML = `<p>${data.error.message}</p>`;
+      } else {
+        const temp = data.current.temp_c;
+        const desc = data.current.condition.text;
+        const icon = data.current.condition.icon;
+
+        resultBox.innerHTML = `
+          <img src="https:${icon}" alt="${desc}" style="width:60px;height:60px;" />
+          <p><strong>${data.location.name.toUpperCase()}</strong>, ${data.location.country}</p>
+          <p>🌡️ Temperature: ${temp}°C</p>
+          <p>📝 Description: ${desc}</p>
+          <p>💨 Wind: ${data.current.wind_kph} kph</p>
+          <p>💧 Humidity: ${data.current.humidity}%</p>
+        `;
+      }
+    } catch (error) {
+      resultBox.innerHTML = `<p>Error fetching data. Try again later.</p>`;
+    }
+  }
+
+  document.getElementById("cityInput").addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    getWeather();
+  }
+});
+
+</script>
+
+</body>
+</html>
